@@ -51,8 +51,8 @@ button:disabled{opacity:.6}
 <div class="card">
 <h2>확률 업까지 남은 횟수</h2>
 <div class="grid">
-<label>캐릭<input type="number" id="CHAR_REMAIN" min="0"></label>
-<label>전무<input type="number" id="ART_REMAIN" min="0"></label>
+<label>캐릭<input type="number" id="CHAR_REMAIN" value="75" min="0"></label>
+<label>전무<input type="number" id="ART_REMAIN" value="65" min="0"></label>
 </div>
 </div>
 
@@ -62,9 +62,10 @@ button:disabled{opacity:.6}
 <label>캐릭 목표 (안 함: 0, 명함: 1, 1돌: 2, 풀돌: 7 입력)<input type="number" id="CHAR_NEED" min="0" max="20"></label>
 <label>전무 목표 (안 함: 0)<input type="number" id="ART_TARGET" min="0" max="20"></label>
 </div>
-<label class="chk"><input type="checkbox" id="PACKAGE" checked> 전무 패키지 구매</label>
-<label class="chk"><input type="checkbox" id="PACKAGE2" checked> 6.5만원 패키지 구매 (20% 캐릭터, 80% 캐릭뽑 35개)</label>
+<label class="chk"><input type="checkbox" id="PACKAGE"> 전무 패키지 구매</label>
+<label class="chk"><input type="checkbox" id="PACKAGE2"> 6.5만원 패키지 구매 (20% 캐릭터, 80% 캐릭뽑 35개)</label>
 <label class="chk"><input type="checkbox" id="EXCHANGE"> 운명의 실 170개로 전무 교환</label>
+<label class="chk"><input type="checkbox" id="NOTHREAD"> 운명의 실 사용 안 함 (뽑기권으로 교환 안 함)</label>
 </div>
 
 <button id="run" type="button">계산하기</button>
@@ -79,7 +80,7 @@ button:disabled{opacity:.6}
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
-function num(id){var s=$(id).value.trim();if(s===""){return id==="TRIALS"?30000:0}var v=parseInt(s,10);return isNaN(v)?NaN:v}
+function num(id){var s=$(id).value.trim();if(s===""){return id==="TRIALS"?30000:id==="CHAR_REMAIN"?75:id==="ART_REMAIN"?65:0}var v=parseInt(s,10);return isNaN(v)?NaN:v}
 
 function pull(st,soft){
   st[0]++;st[1]++;
@@ -97,7 +98,7 @@ function run(){
     CT:num("CHAR_TICKETS"),AT:num("ART_TICKETS"),TH:num("THREADS"),
     CR:num("CHAR_REMAIN"),AR:num("ART_REMAIN"),
     CN:num("CHAR_NEED"),AG:num("ART_TARGET"),TR:num("TRIALS"),
-    PK:$("PACKAGE").checked?1:0,PK2:$("PACKAGE2").checked?1:0,EX:$("EXCHANGE").checked?1:0
+    PK:$("PACKAGE").checked?1:0,PK2:$("PACKAGE2").checked?1:0,EX:$("EXCHANGE").checked?1:0,NT:$("NOTHREAD").checked?1:0
   };
   for(var k in P){if(isNaN(P[k])||P[k]<0){$("err").textContent="입력값을 확인해 주세요. 음수는 안 돼요.";return}}
   if(P.CN+P.AG<1||P.TR<1){$("err").textContent="캐릭 목표와 전무 목표 중 하나는 1 이상이어야 해요.";return}
@@ -123,7 +124,7 @@ function run(){
     }
     while(at>0&&ag<ART_NEED){at--;ap()}
     while(ct>0&&cg<P.CN){ct--;cp()}
-    while((cg<P.CN||ag<ART_NEED)&&th-RESERVE>=6){
+    while(!P.NT&&(cg<P.CN||ag<ART_NEED)&&th-RESERVE>=6){
       th-=6;
       if(cg<P.CN)cp();else ap();
     }
