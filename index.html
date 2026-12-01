@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>픽업 확률 계산기</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2030;--muted:#6b7090;--line:#dfe2ee;--accent:#5b5bd6;--ok:#1a9d5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14151f;--card:#1e2030;--text:#e8eaf6;--muted:#9aa0c4;--line:#33364d;--accent:#8c8cff;--ok:#4cd694}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:1rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:4px}
+input[type=number]{font:inherit;font-size:1rem;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.chk{flex-direction:row;align-items:center;gap:8px;color:var(--text);font-size:.9rem;margin-top:8px}
+button{-webkit-appearance:none;appearance:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;width:100%;font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:14px;font-size:1rem;cursor:pointer}
+button:disabled{opacity:.6}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.row:last-child{border:0}
+.final{font-size:1.5rem;font-weight:700;color:var(--ok);text-align:center;margin-top:8px}
+.err{color:#d33;font-size:.85rem;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎲 픽업 확률 계산기</h1>
+<p class="sub">몬테카를로 시뮬레이션으로 목표 달성 확률을 계산해요.</p>
+
+<div class="card">
+<h2>보유 재화</h2>
+<div class="grid">
+<label>캐릭 뽑기권<input type="number" id="CHAR_TICKETS" value="406" min="0"></label>
+<label>전무 뽑기권<input type="number" id="ART_TICKETS" value="257" min="0"></label>
+<label>운명의 실<input type="number" id="THREADS" value="8" min="0"></label>
+<label>시뮬 횟수<input type="number" id="TRIALS" value="30000" min="1000" step="1000"></label>
+</div>
+</div>
+
+<div class="card">
+<h2>확률 업까지 남은 횟수</h2>
+<div class="grid">
+<label>캐릭<input type="number" id="CHAR_REMAIN" value="31" min="0"></label>
+<label>전무<input type="number" id="ART_REMAIN" value="62" min="0"></label>
+</div>
+</div>
+
+<div class="card">
+<h2>목표 · 옵션</h2>
+<div class="grid">
+<label>캐릭 목표 (x돌)<input type="number" id="CHAR_NEED" value="7" min="1" max="20"></label>
+<label>전무 목표 (x재)<input type="number" id="ART_TARGET" value="5" min="1" max="20"></label>
+</div>
+<label class="chk"><input type="checkbox" id="PACKAGE" checked> 전무 패키지 구매</label>
+<label class="chk"><input type="checkbox" id="PACKAGE2" checked> 6.5만원 패키지 구매</label>
+<label class="chk"><input type="checkbox" id="EXCHANGE"> 실 170개 교환</label>
+</div>
+
+<button id="run" type="button">계산하기</button>
+<div class="err" id="err"></div>
+
+<div class="card" id="out" style="display:none;margin-top:14px">
+<h2>결과</h2>
+<div id="rows"></div>
+<div class="final" id="final"></div>
+</div>
+</main>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+function num(id){var v=parseInt($(id).value,10);return isNaN(v)?NaN:v}
+
+function pull(st,soft){
+  st[0]++;st[1]++;
+  var p5=st[0]<soft?0.01:Math.min(1,0.01+0.066*(st[0]-soft+1));
+  var base=st[1]<9?0.07:Math.min(1,0.07+0.465*(st[1]-8));
+  var p4=Math.min(Math.max(base-0.01,0),1-p5);
+  var r=Math.random();
+  if(r<p5){st[0]=st[1]=0;return 5}
+  if(r<p5+p4){st[1]=0;return 4}
+  return 3;
+}
+
+function run(){
+  var P={
+    CT:num("CHAR_TICKETS"),AT:num("ART_TICKETS"),TH:num("THREADS"),
+    CR:num("CHAR_REMAIN"),AR:num("ART_REMAIN"),
+    CN:num("CHAR_NEED"),AG:num("ART_TARGET"),TR:num("TRIALS"),
+    PK:$("PACKAGE").checked?1:0,PK2:$("PACKAGE2").checked?1:0,EX:$("EXCHANGE").checked?1:0
+  };
+  for(var k in P){if(isNaN(P[k])||P[k]<0){$("err").textContent="입력값을 확인해 주세요. (빈칸/음수 불가)";return}}
+  if(P.CN<1||P.AG<1||P.TR<1){$("err").textContent="목표와 시뮬 횟수는 1 이상이어야 해요.";return}
+  $("err").textContent="";
+  var CS=76,AS=66;
+  var ART_NEED=Math.max(0,P.AG-P.PK-P.EX);
+  var RESERVE=170*P.EX;
+
+  function sim(){
+    var c=[CS-1-P.CR,0],a=[AS-1-P.AR,0];
+    var ct=P.CT,at=P.AT,th=P.TH,cg=0,ag=0;
+    if(P.PK2){ if(Math.random()<0.2)cg++; else ct+=35; }
+    function cp(){
+      var r=pull(c,CS);
+      if(r===5){cg++;th+=cg===1?0:(cg<=7?10:25)}
+      else if(r===4){th+=Math.random()<0.75?5:2}
+    }
+    function ap(){
+      var r=pull(a,AS);
+      if(r===5){ag++;th+=7}
+      else if(r===4){th+=2}
+    }
+    while(at>0&&ag<ART_NEED){at--;ap()}
+    while(ct>0&&cg<P.CN){ct--;cp()}
+    while((cg<P.CN||ag<ART_NEED)&&th-RESERVE>=6){
+      th-=6;
+      if(cg<P.CN)cp();else ap();
+    }
+    return [cg,ag,cg>=P.CN&&ag>=ART_NEED&&th>=RESERVE];
+  }
+
+  var cc=new Array(P.CN+1).fill(0),ac=new Array(ART_NEED+1).fill(0),ok=0;
+  var i=0;
+  function step(){
+    var end=Math.min(i+3000,P.TR);
+    for(;i<end;i++){
+      var r=sim();
+      for(var k=1;k<=Math.min(r[0],P.CN);k++)cc[k]++;
+      for(var k2=1;k2<=Math.min(r[1],ART_NEED);k2++)ac[k2]++;
+      if(r[2])ok++;
+    }
+    if(i<P.TR){$("run").textContent="계산 중… "+Math.floor(i/P.TR*100)+"%";setTimeout(step,0);return}
+    finish();
+  }
+  function finish(){
+  var pc=function(x){return (x/P.TR*100).toFixed(2)+"%"};
+  var html="";
+  for(var j=1;j<=P.CN;j++)html+='<div class="row"><span>캐릭 '+j+'돌</span><b>'+pc(cc[j])+'</b></div>';
+  for(var j2=1;j2<=ART_NEED;j2++)html+='<div class="row"><span>전무 뽑기 '+j2+'재</span><b>'+pc(ac[j2])+'</b></div>';
+  $("rows").innerHTML=html;
+  $("final").textContent="전무 "+P.AG+"재 + 캐릭 "+P.CN+"돌 달성: "+pc(ok);
+  $("out").style.display="block";
+  var b=$("run");delete b.dataset.busy;b.disabled=false;b.textContent="계산하기";
+  }
+  $("run").dataset.busy="1";
+  step();
+}
+
+$("run").addEventListener("click",function(){
+  var b=$("run");b.disabled=true;b.textContent="계산 중…";
+  setTimeout(function(){
+    try{run()}catch(e){$("err").textContent="오류: "+e.message;delete b.dataset.busy}
+    if(!b.dataset.busy){b.disabled=false;b.textContent="계산하기"}
+  },30);
+});
+})();
+</script>
+</body>
+</html>
