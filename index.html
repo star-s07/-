@@ -31,10 +31,23 @@ button:disabled{opacity:.6}
 .final.c-dark{color:#9b1c1c}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .final.c-green{color:#4cd694}:root:not([data-theme="light"]) .final.c-yellow{color:#ffd23f}:root:not([data-theme="light"]) .final.c-red{color:#ff6b6b}:root:not([data-theme="light"]) .final.c-dark{color:#d64545}}
 .err{color:#d33;font-size:.85rem;margin-top:8px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;width:auto;background:transparent;color:var(--muted);padding:10px 4px;font-size:.8rem;border-radius:9px}
+.tabs button.on{background:var(--accent);color:#fff}
+.pkrow{padding:8px 0;border-bottom:1px solid var(--line)}
+.frow{padding:8px 0;border-bottom:1px solid var(--line)}
+.frow:last-child{border:0}
+.frow .l{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+.frow .chk{margin:0;font-size:.85rem}
+.pkrow:last-child{border:0}
+.pkrow .m{color:var(--muted);font-size:.8rem;margin-left:26px}
+.pkrow input[type=number]{margin:6px 0 0 26px;width:calc(100% - 26px)}
 </style>
 </head>
 <body>
 <main>
+<div class="tabs"><button type="button" id="tabProb" class="on">픽업 목표 확률 계산기</button><button type="button" id="tabEff">과금 효율 계산기</button><button type="button" id="tabPkg">패키지</button></div>
+<section id="tab-prob">
 <h1>🎲 몬길 픽업 목표 확률 계산기</h1>
 <p class="sub">몬테카를로 시뮬레이션으로 목표 달성 확률을 계산해요.<br>계산할 때마다 결과가 조금씩 달라요. 기본값(3만 회) 기준 오차는 최대 ±0.6% 정도예요. 시뮬 횟수를 늘리면 더 정확해져요.</p>
 
@@ -76,6 +89,52 @@ button:disabled{opacity:.6}
 <div id="rows"></div>
 <div class="final" id="final"></div>
 </div>
+</section>
+<section id="tab-eff" style="display:none">
+<h1>💰 과금 효율 계산기</h1>
+<p class="sub">결제 금액과 얻는 뽑기를 입력하면 1뽑기당 금액을 계산해요.</p>
+<div class="card"><h2>결제 금액</h2><label>금액 (원)<input type="number" id="E_PRICE" min="0"></label></div>
+<div class="card"><h2>얻는 재화</h2>
+<div class="grid">
+<label>캐릭 뽑기권<input type="number" id="E_CHAR" min="0"></label>
+<label>전무 뽑기권<input type="number" id="E_ART" min="0"></label>
+<label>별빛 수정(태초의 별)<input type="number" id="E_STAR" min="0"></label>
+<label>별빛 수정(태초의 별) 160개 = 1뽑기</label>
+</div></div>
+<button id="effRun" type="button">계산하기</button>
+<div class="err" id="effErr"></div>
+<div class="card" id="effOut" style="display:none;margin-top:14px"><h2>결과</h2><div id="effRows"></div><div class="final" id="effFinal"></div></div>
+</section>
+<section id="tab-pkg" style="display:none">
+<h1>🎁 패키지</h1>
+<p class="sub">구매할 패키지를 체크하면 1뽑기당 금액을 계산해요. 별빛 수정은 160개 = 1뽑기로 계산해요.</p>
+<div class="tabs"><button type="button" id="subStep" class="on">스텝업</button><button type="button" id="subFirst">초회</button><button type="button" id="subSub">구독/멤버십</button><button type="button" id="subJ">여정의 궤적</button></div>
+<div id="pkStep">
+<div class="card"><h2>스텝업</h2><div id="pkList"></div><div class="sub" style="margin:8px 0 0">상위 단계를 체크하면 하위 단계도 함께 선택돼요.</div></div>
+<div class="card"><h2>선택 합계</h2><div id="pkRows"></div><div class="final" id="pkFinal"></div></div>
+</div>
+<div id="pkFirst" style="display:none">
+<div class="card"><h2>초회 (태초의 별)</h2><div id="fList"></div><div class="sub" style="margin:8px 0 0">구매할 상품을 체크하고, 초회 보너스로 구매하면 '초회'도 체크하세요. 같은 가격에 태초의 별이 더 많아지요.</div></div>
+<div class="card"><h2>선택 합계</h2><div id="fRows"></div><div class="final" id="fFinal"></div></div>
+</div>
+<div id="pkSub" style="display:none">
+<div class="card"><h2>구독 / 멤버십</h2>
+<div class="frow"><div class="l"><span><b>샛별의 서약(구독) · 9,900원</b></span><label class="chk"><input type="checkbox" id="sbSub"> 구매</label></div>
+<div class="sub" style="margin:4px 0 0;font-size:.8rem">태초의 별 495 즉시 · 서약 토큰 30 즉시 · 매일 별빛 수정 30 (30일 기준 900) · 매일 일퀘 25 추가 획득 (30일 기준 750) · 구독 상점 최대 15뽑기 · 매월 결제일에 갱신</div>
+<label class="chk" style="margin-top:6px"><input type="checkbox" id="sbShop" checked> 구독 상점 15뽑기 포함</label>
+<div class="sub" style="margin:4px 0 0;font-size:.8rem" id="sbSubEff"></div></div>
+<div class="frow"><div class="l"><span><b>블랙 멤버십 · 6,000원</b></span><label class="chk"><input type="checkbox" id="sbMem"> 구매</label></div>
+<div class="sub" style="margin:4px 0 0;font-size:.8rem">태초의 별 300 즉시 · 28일간 매일 별빛 수정 120 (총 3,360)</div>
+<div class="sub" style="margin:4px 0 0;font-size:.8rem" id="sbMemEff"></div></div>
+<div class="sub" style="margin:8px 0 0;font-size:.8rem">별빛 수정과 태초의 별은 160개 = 1뽑기로 계산해요. 서약 토큰은 계산에서 제외해요.</div></div>
+<div class="card"><h2>선택 합계</h2><div id="sbRows"></div><div class="final" id="sbFinal"></div></div>
+</div>
+<div id="pkJ" style="display:none">
+<div class="card"><h2>여정의 궤적</h2><div id="jList"></div><div class="sub" style="margin:8px 0 0;font-size:.8rem">구매할 에피소드를 개별로 체크하세요. 수정은 160개 = 1뽑기로 계산해요.</div></div>
+<div class="card"><h2>선택 합계</h2><div id="jRows"></div><div class="final" id="jFinal"></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>전체 합계 (선택한 패키지 모두 합산)</h2><div id="allRows"></div><div class="final" id="allFinal"></div></div>
+</section>
 </main>
 <script>
 (function(){
@@ -160,6 +219,199 @@ function run(){
   step();
 }
 
+function setTab(t){
+  $("tab-prob").style.display=t==="prob"?"block":"none";
+  $("tab-eff").style.display=t==="eff"?"block":"none";
+  $("tabProb").className=t==="prob"?"on":"";
+  $("tabEff").className=t==="eff"?"on":"";
+  $("tab-pkg").style.display=t==="pkg"?"block":"none";
+  $("tabPkg").className=t==="pkg"?"on":"";
+}
+$("tabProb").addEventListener("click",function(){setTab("prob")});
+$("tabEff").addEventListener("click",function(){setTab("eff")});
+$("tabPkg").addEventListener("click",function(){setTab("pkg")});
+function fnum(id){var s=$(id).value.trim();if(s==="")return 0;var v=parseFloat(s);return isNaN(v)?NaN:v}
+function won(x){return Math.round(x).toLocaleString("ko-KR")+"원"}
+function r1(x){return String(Math.round(x*10)/10)}
+function eff(id,v){$(id).className="final "+(v<=1100?"c-green":v<1500?"c-yellow":"c-red")}
+$("effRun").addEventListener("click",function(){
+  var price=fnum("E_PRICE"),ch=fnum("E_CHAR"),ar=fnum("E_ART"),st=fnum("E_STAR"),rate=160;
+  var err=$("effErr");
+  if([price,ch,ar,st,rate].some(function(x){return isNaN(x)||x<0})){err.textContent="입력값을 확인해 주세요. (음수 불가)";return}
+  if(price<=0){err.textContent="결제 금액을 입력해 주세요.";return}
+  if(st>0&&rate<=0){err.textContent="별빛 수정 몇 개당 1뽑기인지 입력해 주세요.";return}
+  var sp=st>0?st/rate:0;
+  var total=ch+ar+sp;
+  if(total<=0){err.textContent="뽑기권이나 별빛 수정을 입력해 주세요.";return}
+  err.textContent="";
+  var parts=[];
+  if(ch>0)parts.push("캐릭 "+r1(ch));
+  if(ar>0)parts.push("전무 "+r1(ar));
+  if(sp>0)parts.push("별빛 수정 "+r1(sp));
+  var h='<div class="item"><div class="row"><span>총 뽑기 수</span><b>'+r1(total)+'회</b></div></div>';
+  h+='<div class="item"><div class="row"><span>구성</span><b>'+parts.join(" + ")+'</b></div></div>';
+  h+='<div class="item"><div class="row"><span>10뽑기당</span><b>'+won(price/total*10)+'</b></div></div>';
+  $("effRows").innerHTML=h;
+  $("effFinal").textContent="1뽑기당 "+won(price/total);eff("effFinal",price/total);
+  $("effOut").style.display="block";
+});
+var FP=[[1500,75,150],[6000,340,600],[19000,1100,2100],[37000,2250,3850],[65000,4050,7100],[119000,8100,13000]];
+(function(){
+  var h="";
+  FP.forEach(function(f,i){
+    h+='<div class="frow"><div class="l"><span><b>'+f[0].toLocaleString("ko-KR")+'원</b> · 태초의 별 <b id="fs'+i+'">'+f[1]+'</b></span><span style="display:flex;gap:12px"><label class="chk"><input type="checkbox" class="fb" data-i="'+i+'"> 구매</label><label class="chk"><input type="checkbox" class="fi" data-i="'+i+'"> 초회</label></span></div></div>';
+  });
+  $("fList").innerHTML=h;
+})();
+function fCalc(){
+  var b=document.querySelectorAll(".fb"),f1=document.querySelectorAll(".fi");
+  var price=0,stars=0,n=0;
+  FP.forEach(function(f,i){
+    var first=f1[i].checked;
+    $("fs"+i).textContent=first?f[2]:f[1];
+    if(!b[i].checked)return;
+    n++;price+=f[0];stars+=first?f[2]:f[1];
+  });
+  if(n===0){$("fRows").innerHTML='<div class="sub" style="margin:0">상품을 선택해 주세요.</div>';$("fFinal").textContent="";return}
+  var sp=stars/160;
+  function row(l,v){return '<div class="item"><div class="row"><span>'+l+'</span><b>'+v+'</b></div></div>'}
+  $("fRows").innerHTML=row("총 금액",won(price))+row("태초의 별",stars.toLocaleString("ko-KR")+"개")+row("뽑기 환산 (160개 = 1뽑기)",r1(sp)+"회");
+  $("fFinal").textContent="1뽑기당 "+won(price/sp);eff("fFinal",price/sp);
+}
+document.querySelectorAll(".fb").forEach(function(el){
+  el.addEventListener("change",function(){
+    if(!el.checked)document.querySelectorAll(".fi")[+el.getAttribute("data-i")].checked=false;
+    fCalc();
+  });
+});
+document.querySelectorAll(".fi").forEach(function(el){
+  el.addEventListener("change",function(){
+    if(el.checked)document.querySelectorAll(".fb")[+el.getAttribute("data-i")].checked=true;
+    fCalc();
+  });
+});
+fCalc();
+function setSub(t){
+  $("pkStep").style.display=t==="step"?"block":"none";
+  $("pkFirst").style.display=t==="first"?"block":"none";
+  $("pkSub").style.display=t==="sub"?"block":"none";
+  $("pkJ").style.display=t==="j"?"block":"none";
+  $("subStep").className=t==="step"?"on":"";
+  $("subFirst").className=t==="first"?"on":"";
+  $("subSub").className=t==="sub"?"on":"";
+  $("subJ").className=t==="j"?"on":"";
+}
+$("subStep").addEventListener("click",function(){setSub("step")});
+$("subFirst").addEventListener("click",function(){setSub("first")});
+$("subSub").addEventListener("click",function(){setSub("sub")});
+$("subJ").addEventListener("click",function(){setSub("j")});
+var JP=[["에피소드 1",1200,15000],["에피소드 2",2000,25000],["에피소드 3",2000,25000],["에피소드 4",4400,55000],["에피소드 5",4400,55000],["에피소드 6",7000,65000],["에피소드 7 · 제1막",7000,65000],["에피소드 7 · 제2막",7000,65000],["에피소드 7 · 제3막",7000,65000]];
+(function(){
+  var h="";
+  JP.forEach(function(j,i){
+    h+='<div class="frow"><div class="l"><span><b>'+j[0]+' · '+j[2].toLocaleString("ko-KR")+'원</b></span><label class="chk"><input type="checkbox" class="jc" data-i="'+i+'"> 구매</label></div><div class="sub" style="margin:4px 0 0;font-size:.8rem">수정 '+j[1].toLocaleString("ko-KR")+' ('+r1(j[1]/160)+'뽑기) · 1뽑기당 '+won(j[2]/(j[1]/160))+'</div></div>';
+  });
+  $("jList").innerHTML=h;
+})();
+function jCalc(){
+  var cs=document.querySelectorAll(".jc"),price=0,st=0,n=0;
+  JP.forEach(function(j,i){if(cs[i].checked){n++;price+=j[2];st+=j[1]}});
+  if(!n){$("jRows").innerHTML='<div class="sub" style="margin:0">에피소드를 선택해 주세요.</div>';$("jFinal").textContent="";return}
+  var sp=st/160;
+  function row(l,v){return '<div class="item"><div class="row"><span>'+l+'</span><b>'+v+'</b></div></div>'}
+  $("jRows").innerHTML=row("총 금액",won(price))+row("수정 합계",st.toLocaleString("ko-KR")+"개")+row("총 뽑기 수",r1(sp)+"회");
+  $("jFinal").textContent="1뽑기당 "+won(price/sp);eff("jFinal",price/sp);
+}
+document.querySelectorAll(".jc").forEach(function(el){el.addEventListener("change",jCalc)});
+jCalc();
+var SB={sub:{price:9900,stars:495,days:30,daily:30,quest:25,shop:15},mem:{price:6000,stars:300,days:28,daily:120}};
+function sbCalc(){
+  var onS=$("sbSub").checked,onM=$("sbMem").checked,shop=$("sbShop").checked;
+  var a=SB.sub,b=SB.mem;
+  var sa=a.stars+a.days*(a.daily+a.quest),sb=b.stars+b.days*b.daily;
+  var pa=sa/160+(shop?a.shop:0),pb=sb/160;
+  $("sbSubEff").textContent="단독 구매 시 1뽑기당 "+won(a.price/pa)+" (총 "+r1(pa)+"뽑기)";
+  $("sbMemEff").textContent="단독 구매 시 1뽑기당 "+won(b.price/pb)+" (총 "+r1(pb)+"뽑기)";
+  if(!onS&&!onM){$("sbRows").innerHTML='<div class="sub" style="margin:0">샛별의 서약 또는 블랙 멤버십을 선택해 주세요.</div>';$("sbFinal").textContent="";return}
+  var price=0,st=0,sh=0;
+  if(onS){price+=a.price;st+=sa;sh+=shop?a.shop:0}
+  if(onM){price+=b.price;st+=sb}
+  var sp=st/160,total=sp+sh;
+  function row(l,v){return '<div class="item"><div class="row"><span>'+l+'</span><b>'+v+'</b></div></div>'}
+  var h=row("총 금액",won(price))+row("별 합계",st.toLocaleString("ko-KR")+"개 ("+r1(sp)+"뽑기)");
+  if(sh>0)h+=row("구독 상점",sh+"뽑기");
+  h+=row("총 뽑기 수",r1(total)+"회");
+  $("sbRows").innerHTML=h;
+  $("sbFinal").textContent="1뽑기당 "+won(price/total);eff("sbFinal",price/total);
+}
+["sbSub","sbMem","sbShop"].forEach(function(id){$(id).addEventListener("change",sbCalc)});
+sbCalc();
+var PKG=[
+ {n:"1-2단계",steps:1,price:6000,c:5,a:0,s:0},
+ {n:"3-4단계",steps:1,price:20000,c:10,a:10,s:300},
+ {n:"5단계",steps:1,price:37000,c:20,a:5,s:0},
+ {n:"6-7단계",steps:1,price:60000,c:30,a:30,s:1600}
+];
+(function(){
+  var h="";
+  PKG.forEach(function(g,i){
+    var d="캐릭 "+g.c+(g.a?" · 전무 "+g.a:"")+(g.s?" · 수정 "+g.s:"");
+    h+='<div class="pkrow"><label class="chk" style="margin:0"><input type="checkbox" class="pkc" data-i="'+i+'"> <b>'+g.n+'</b> · '+g.price.toLocaleString("ko-KR")+'원</label><div class="m">'+d+'</div></div>';
+  });
+  $("pkList").innerHTML=h;
+})();
+function pkCalc(){
+  var cs=document.querySelectorAll(".pkc"),ps=document.querySelectorAll(".pkp");
+  var price=0,c=0,a=0,s=0,n=0,miss=false;
+  PKG.forEach(function(g,i){
+    if(!cs[i].checked)return;
+    n++;
+    var p=g.price;
+    if(isNaN(p)||p<=0)miss=true;else price+=p*g.steps;
+    c+=g.c*g.steps;a+=g.a*g.steps;s+=g.s*g.steps;
+  });
+  if(n===0){$("pkRows").innerHTML='<div class="sub" style="margin:0">패키지를 선택해 주세요.</div>';$("pkFinal").textContent="";return}
+  var sp=s/160,total=c+a+sp;
+  function row(l,v){return '<div class="item"><div class="row"><span>'+l+'</span><b>'+v+'</b></div></div>'}
+  var h=row("총 금액",miss?"가격 미입력 포함":won(price));
+  h+=row("캐릭 뽑기권",c);
+  h+=row("전무 뽑기권",a);
+  h+=row("별빛 수정",s+" ("+r1(sp)+"뽑기)");
+  h+=row("총 뽑기 수",r1(total)+"회");
+  $("pkRows").innerHTML=h;
+  $("pkFinal").textContent=miss?"단계당 가격을 입력해 주세요":"1뽑기당 "+won(price/total);if(!miss)eff("pkFinal",price/total);
+}
+document.querySelectorAll(".pkc").forEach(function(el){
+  el.addEventListener("change",function(){
+    var i=+el.getAttribute("data-i"),cs=document.querySelectorAll(".pkc");
+    for(var j=0;j<cs.length;j++){
+      if(el.checked&&j<i)cs[j].checked=true;
+      if(!el.checked&&j>i)cs[j].checked=false;
+    }
+    pkCalc();
+  });
+});
+document.querySelectorAll(".pkp").forEach(function(el){el.addEventListener("input",pkCalc)});
+pkCalc();
+function allCalc(){
+  var price=0,pulls=0,n=0;
+  var pc=document.querySelectorAll(".pkc");
+  PKG.forEach(function(g,i){if(pc[i].checked){n++;price+=g.price;pulls+=g.c+g.a+g.s/160}});
+  var fb=document.querySelectorAll(".fb"),fi=document.querySelectorAll(".fi");
+  FP.forEach(function(f,i){if(fb[i].checked){n++;price+=f[0];pulls+=(fi[i].checked?f[2]:f[1])/160}});
+  var sa=SB.sub,sm=SB.mem;
+  if($("sbSub").checked){n++;price+=sa.price;pulls+=(sa.stars+sa.days*(sa.daily+sa.quest))/160+($("sbShop").checked?sa.shop:0)}
+  if($("sbMem").checked){n++;price+=sm.price;pulls+=(sm.stars+sm.days*sm.daily)/160}
+  var jc=document.querySelectorAll(".jc");
+  JP.forEach(function(j,i){if(jc[i].checked){n++;price+=j[2];pulls+=j[1]/160}});
+  if(!n){$("allRows").innerHTML='<div class="sub" style="margin:0">선택한 패키지가 없어요.</div>';$("allFinal").textContent="";$("allFinal").className="final";return}
+  function row(l,v){return '<div class="item"><div class="row"><span>'+l+'</span><b>'+v+'</b></div></div>'}
+  $("allRows").innerHTML=row("선택한 항목",n+"개")+row("총 금액",won(price))+row("총 뽑기 수",r1(pulls)+"회");
+  $("allFinal").textContent="1뽑기당 "+won(price/pulls);
+  eff("allFinal",price/pulls);
+}
+$("tab-pkg").addEventListener("change",allCalc);
+allCalc();
 $("run").addEventListener("click",function(){
   var b=$("run");b.disabled=true;b.textContent="계산 중…";
   setTimeout(function(){
