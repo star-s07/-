@@ -115,7 +115,7 @@ button:disabled{opacity:.6}
 <section id="tab-pkg" style="display:none">
 <h1>🎁 패키지</h1>
 <p class="sub">구매할 패키지를 체크하면 1뽑기당 금액을 계산해요. 별빛 수정은 160개 = 1뽑기로 계산해요.</p>
-<div class="tabs"><button type="button" id="subStep" class="on">스텝업</button><button type="button" id="subFirst">초회</button><button type="button" id="subSub">구독/멤버십</button><button type="button" id="subJ">여정의 궤적</button></div>
+<div class="tabs"><button type="button" id="subStep" class="on">스텝업</button><button type="button" id="subFirst">초회</button><button type="button" id="subSub">구독/멤버십</button><button type="button" id="subJ">여정의 궤적</button><button type="button" id="subEtc">기타 패키지</button></div>
 <div id="pkStep">
 <div class="card"><h2>스텝업</h2><div id="pkList"></div><div class="sub" style="margin:8px 0 0">상위 단계를 체크하면 하위 단계도 함께 선택돼요.</div></div>
 <div class="card"><h2>선택 합계</h2><div id="pkRows"></div><div class="final" id="pkFinal"></div></div>
@@ -140,18 +140,22 @@ button:disabled{opacity:.6}
 <div class="card"><h2>여정의 궤적</h2><div id="jList"></div><div class="sub" style="margin:8px 0 0;font-size:.8rem">구매할 에피소드를 개별로 체크하세요. 수정은 160개 = 1뽑기로 계산해요.</div></div>
 <div class="card"><h2>선택 합계</h2><div id="jRows"></div><div class="final" id="jFinal"></div></div>
 </div>
+<div id="pkEtc" style="display:none">
+<div class="card"><h2>기타 패키지</h2><div id="eList"></div><div class="sub" style="margin:8px 0 0;font-size:.8rem">캐릭터 1개 = 55뽑, 전무 1개 = 50뽑으로 환산해요. 2돌 패키지는 평균값(80% × 35 + 20% × 55 = 39뽑)으로 계산해요.</div></div>
+<div class="card"><h2>선택 합계</h2><div id="eRows"></div><div class="final" id="eFinal"></div></div>
+</div>
 <div class="card" style="margin-top:14px"><h2>전체 합계 (선택한 패키지 모두 합산)</h2><div id="allRows"></div><div class="final" id="allFinal"></div></div>
 </section>
 <section id="tab-acc" style="display:none">
 <h1>📅 모이는 재화 계산기</h1>
-<p class="sub" style="margin-bottom:8px">시작일 다음 날부터 목표일까지 모이는 재화를 계산해요.</p>
+<p class="sub" style="margin-bottom:8px">시작일부터 목표일까지(시작일 포함) 모이는 재화를 계산해요.</p>
 <div class="sched"><div class="sched-t">📌 업데이트 일정</div><div class="chips"><span class="chip"><b>12/2</b>1.5 후반</span><span class="chip"><b>12/23</b>1.6 전반</span><span class="chip"><b>1/13</b>1.6 후반</span><span class="chip"><b>2/3</b>1.7 전반</span><span class="chip"><b>2/24</b>1.7 후반</span><span class="chip"><b>3/17</b>1.8 전반</span><span class="chip"><b>4/7</b>1.8 후반</span><span class="chip"><b>4/28</b>1.9 전반</span></div></div>
 <div class="card"><h2>날짜</h2><div class="grid"><label>시작일<input type="date" id="A_START"></label><label>목표일<input type="date" id="A_END"></label></div>
 <label class="chk"><input type="checkbox" id="A_CUR"> 진행 중인 업데이트의 남은 보상 포함</label>
 </div>
 <div class="card"><h2>매일 얻는 재화</h2><div class="sub" style="margin:0;font-size:.8rem">의뢰 25, 일퀘 50은 기본이에요. 구독 시 일퀘 +25가 더해져요.</div>
 <label class="chk"><input type="checkbox" id="A_SUB"> 샛별의 서약(구독) · 매일 30</label>
-<label class="chk"><input type="checkbox" id="A_MEM"> 블랙 멤버십 · 매일 120</label>
+<label class="chk"><input type="checkbox" id="A_MEM"> 블랙 멤버십 · 매일 120 · 월 6,000원</label>
 <label id="A_MEM_BOX" style="display:none;margin:4px 0 0 26px">남은 혜택 기간 (일)<input type="number" id="A_MEM_D" min="0" placeholder="비우면 전체 기간"></label>
 <label class="chk"><input type="checkbox" id="A_BLK"> 블랙 시크릿 멤버십 · 매일 100</label>
 <label id="A_BLK_BOX" style="display:none;margin:4px 0 0 26px">남은 혜택 기간 (일)<input type="number" id="A_BLK_D" min="0" placeholder="비우면 전체 기간"></label></div>
@@ -159,10 +163,10 @@ button:disabled{opacity:.6}
 <div class="rw"><span>차원 균열</span><b>수정 1,150 · 캐릭 3 · 전무 3</b></div>
 <div class="rw"><span>캐릭터 이벤트</span><b>수정 245 · 캐릭 3 · 전무 3</b></div>
 <div class="rw"><span>새로운 만남을 위한 초대장 (2주차부터)</span><b>수정 30 · 전무 2</b></div>
-<div class="rw"><span>이상현상 토벌 (2주차부터 7일간)</span><b>하루 수정 15</b></div>
+<div class="rw"><span>이상현상 토벌 (1주일차부터 14일간)</span><b>하루 수정 15</b></div>
 <div class="rw"><span>10일 출석 미션 (17일차)</span><b>수정 300</b></div>
 <div class="rw"><span>7일 선물</span><b>캐릭 2 · 전무 2</b></div>
-<div class="rw" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span>1회 합계</span><b>수정 1,830 · 캐릭 8 · 전무 10</b></div>
+<div class="rw" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span>1회 합계</span><b>수정 1,935 · 캐릭 8 · 전무 10</b></div>
 <label style="margin-top:10px">업데이트 횟수 (날짜를 고르면 자동 · 직접 입력하면 전부 받는 것으로 계산)<input type="number" id="A_UPD" min="0" placeholder="자동"></label>
 <label class="chk"><input type="checkbox" id="A_BIZ"> 비즈니스 패스 구매 (26,000원 · 버전당 1회) · 캐릭 10 + 수정 800</label>
 <label class="chk"><input type="checkbox" id="A_STEP"> 스텝업 전부 구매 · 캐릭 65 · 전무 45 · 수정 1,900</label></div>
@@ -333,15 +337,18 @@ function setSub(t){
   $("pkFirst").style.display=t==="first"?"block":"none";
   $("pkSub").style.display=t==="sub"?"block":"none";
   $("pkJ").style.display=t==="j"?"block":"none";
+  $("pkEtc").style.display=t==="etc"?"block":"none";
   $("subStep").className=t==="step"?"on":"";
   $("subFirst").className=t==="first"?"on":"";
   $("subSub").className=t==="sub"?"on":"";
   $("subJ").className=t==="j"?"on":"";
+  $("subEtc").className=t==="etc"?"on":"";
 }
 $("subStep").addEventListener("click",function(){setSub("step")});
 $("subFirst").addEventListener("click",function(){setSub("first")});
 $("subSub").addEventListener("click",function(){setSub("sub")});
 $("subJ").addEventListener("click",function(){setSub("j")});
+$("subEtc").addEventListener("click",function(){setSub("etc")});
 var JP=[["에피소드 1",1200,15000],["에피소드 2",2000,25000],["에피소드 3",2000,25000],["에피소드 4",4400,55000],["에피소드 5",4400,55000],["에피소드 6",7000,65000],["에피소드 7 · 제1막",7000,65000],["에피소드 7 · 제2막",7000,65000],["에피소드 7 · 제3막",7000,65000]];
 (function(){
   var h="";
@@ -361,6 +368,41 @@ function jCalc(){
 }
 document.querySelectorAll(".jc").forEach(function(el){el.addEventListener("change",jCalc)});
 jCalc();
+// 기타 패키지. c: 캐릭 뽑기권(평균), ch: 캐릭터(평균 개수), w: 전무 개수
+// 환산: 캐릭터 1개 = EP_CHAR뽑, 전무 1개 = EP_ART뽑
+var EP_CHAR=55,EP_ART=50;
+var EP=[
+ {n:"명함 패키지",price:60000,c:35,d:"캐릭 뽑기권 35개"},
+ {n:"2돌 패키지",price:65000,c:28,ch:0.2,d:"20% 캐릭터(55뽑 환산) 또는 80% 캐릭 뽑기권 35개 (평균 39뽑기)"},
+ {n:"전무 패키지",price:30000,c:0,w:1,d:"전무 1개 (50뽑 환산)"}
+];
+function ePulls(e){return (e.c||0)+(e.ch||0)*EP_CHAR+(e.w||0)*EP_ART}
+(function(){
+  var h="";
+  EP.forEach(function(e,i){
+    h+='<div class="frow"><div class="l"><span><b>'+e.n+' · '+e.price.toLocaleString("ko-KR")+'원</b></span><label class="chk"><input type="checkbox" class="ec" data-i="'+i+'"> 구매</label></div><div class="sub" style="margin:4px 0 0;font-size:.8rem">'+e.d+' · 1뽑기당 '+won(e.price/ePulls(e))+'</div></div>';
+  });
+  $("eList").innerHTML=h;
+})();
+function eCalc(){
+  var cs=document.querySelectorAll(".ec"),price=0,pulls=0,c=0,ch=0,w=0,n=0;
+  EP.forEach(function(e,i){
+    if(!cs[i].checked)return;
+    n++;price+=e.price;pulls+=ePulls(e);
+    c+=e.c||0;ch+=e.ch||0;w+=e.w||0;
+  });
+  if(!n){$("eRows").innerHTML='<div class="sub" style="margin:0">패키지를 선택해 주세요.</div>';$("eFinal").textContent="";$("eFinal").className="final";return}
+  function row(l,v){return '<div class="item"><div class="row"><span>'+l+'</span><b>'+v+'</b></div></div>'}
+  var h=row("총 금액",won(price));
+  if(c>0)h+=row("캐릭 뽑기권 (평균)",r1(c)+"회");
+  if(ch>0)h+=row("캐릭터 (평균)",r1(ch)+"개 (≈ "+r1(ch*EP_CHAR)+"뽑)");
+  if(w>0)h+=row("전무",w+"개 (≈ "+(w*EP_ART)+"뽑)");
+  h+=row("총 뽑기 수",r1(pulls)+"회");
+  $("eRows").innerHTML=h;
+  $("eFinal").textContent="1뽑기당 "+won(price/pulls);eff("eFinal",price/pulls);
+}
+document.querySelectorAll(".ec").forEach(function(el){el.addEventListener("change",eCalc)});
+eCalc();
 var SB={sub:{price:9900,stars:495,days:30,daily:30,quest:25,shop:15},mem:{price:6000,stars:300,days:28,daily:120}};
 function sbCalc(){
   var onS=$("sbSub").checked,onM=$("sbMem").checked,shop=$("sbShop").checked;
@@ -441,9 +483,14 @@ function allCalc(){
   if($("sbMem").checked){n++;price+=sm.price;pulls+=(sm.stars+sm.days*sm.daily)/160}
   var jc=document.querySelectorAll(".jc");
   JP.forEach(function(j,i){if(jc[i].checked){n++;price+=j[2];pulls+=j[1]/160}});
+  var ec=document.querySelectorAll(".ec"),chr=0,wp=0;
+  EP.forEach(function(e,i){if(ec[i].checked){n++;price+=e.price;pulls+=ePulls(e);chr+=e.ch||0;wp+=e.w||0}});
   if(!n){$("allRows").innerHTML='<div class="sub" style="margin:0">선택한 패키지가 없어요.</div>';$("allFinal").textContent="";$("allFinal").className="final";return}
   function row(l,v){return '<div class="item"><div class="row"><span>'+l+'</span><b>'+v+'</b></div></div>'}
-  $("allRows").innerHTML=row("선택한 항목",n+"개")+row("총 금액",won(price))+row("총 뽑기 수",r1(pulls)+"회");
+  var h=row("선택한 항목",n+"개")+row("총 금액",won(price))+row("총 뽑기 수",r1(pulls)+"회");
+  if(chr>0)h+=row("└ 캐릭터 환산 (평균)",r1(chr)+"개 (≈ "+r1(chr*EP_CHAR)+"뽑)");
+  if(wp>0)h+=row("└ 전무 환산",wp+"개 (≈ "+(wp*EP_ART)+"뽑)");
+  $("allRows").innerHTML=h;
   $("allFinal").textContent="1뽑기당 "+won(price/pulls);
   eff("allFinal",price/pulls);
 }
@@ -456,25 +503,25 @@ var ACC_ITEMS=[
   {n:"차원 균열",s:1150,c:3,a:3},
   {n:"캐릭터 이벤트",s:245,c:3,a:3},
   {n:"초대장",s:30,c:0,a:2,off:14},
-  {n:"이상현상 토벌",s:15,c:0,a:0,off:14,span:7},
+  {n:"이상현상 토벌",s:15,c:0,a:0,off:7,span:14},
   {n:"10일 출석",s:300,c:0,a:0,off:16},
   {n:"7일 선물",s:0,c:2,a:2}
 ];
 // off: 업데이트 시작일로부터 받기 시작하는 날(일). 없으면 업데이트가 계산에 들어가면 전부 받는 것으로 봐요.
-// span: 매일 받는 보상의 지속 일수 (이상현상 토벌 7일)
+// span: 매일 받는 보상의 지속 일수 (이상현상 토벌 14일)
 function accUpd(S,T,inc){
   var cnt=ACC_ITEMS.map(function(){return 0}),n=0;
   for(var k=0;k<400;k++){
     var st=ACC_D0+k*21*ACC_DAY,en=st+20*ACC_DAY;
     if(st>T)break;
-    if(en<S+ACC_DAY)continue;
-    if(st<=S&&!inc)continue;
+    if(en<S)continue;
+    if(st<S&&!inc)continue;
     n++;
     ACC_ITEMS.forEach(function(it,i){
       if(it.off==null){cnt[i]++;return}
       for(var j=0;j<(it.span||1);j++){
         var d=st+(it.off+j)*ACC_DAY;
-        if(d>=S+ACC_DAY&&d<=T)cnt[i]++;
+        if(d>=S&&d<=T)cnt[i]++;
       }
     });
   }
@@ -482,21 +529,22 @@ function accUpd(S,T,inc){
 }
 function accAuto(){
   var S=accPd($("A_START").value),T=accPd($("A_END").value);
-  if(isNaN(S)||isNaN(T)||T<=S)return 0;
+  if(isNaN(S)||isNaN(T)||T<S)return 0;
   return accUpd(S,T,$("A_CUR").checked).n;
 }
 // 구매 비용(원). 0이면 "가격 미설정"으로 표시돼요. 가격을 알게 되면 여기만 고치면 돼요.
-var ACC_PRICE={biz:26000,sub:9900,step:123000};
+var ACC_PRICE={biz:26000,sub:9900,step:123000,mem:6000};
+var ACC_MEM_DAYS=28;
 var ACC_SUB_DAYS=30;
 function accVer(){
   var S=accPd($("A_START").value),T=accPd($("A_END").value);
-  if(isNaN(S)||isNaN(T)||T<=S)return 0;
+  if(isNaN(S)||isNaN(T)||T<S)return 0;
   var n=0,inc=$("A_CUR").checked;
   for(var k=0;k<400;k++){
     var st=ACC_D0+k*21*ACC_DAY,en=st+20*ACC_DAY;
     if(st>T)break;
-    if(en<S+ACC_DAY)continue;
-    if(st<=S&&!inc)continue;
+    if(en<S)continue;
+    if(st<S&&!inc)continue;
     if(k%2===1)n++;
   }
   return n;
@@ -506,12 +554,13 @@ function accCalc(){
   $("A_BLK_BOX").style.display=$("A_BLK").checked?"flex":"none";
   var S=accPd($("A_START").value),T=accPd($("A_END").value),out=$("accRows"),fin=$("accFinal");
   if(isNaN(S)||isNaN(T)){out.innerHTML='<div class="sub" style="margin:0">시작일과 목표일을 선택해 주세요.</div>';fin.textContent="";return}
-  if(T<=S){out.innerHTML='<div class="sub" style="margin:0">목표일은 시작일 이후여야 해요.</div>';fin.textContent="";return}
-  var days=(T-S)/ACC_DAY,nb=accVer();
+  if(T<S){out.innerHTML='<div class="sub" style="margin:0">목표일은 시작일과 같거나 이후여야 해요.</div>';fin.textContent="";return}
+  var days=(T-S)/ACC_DAY+1,nb=accVer();
   var U=accUpd(S,T,$("A_CUR").checked),raw=$("A_UPD").value.trim();
   var manual=raw!==""&&accIv("A_UPD")!==U.n,n=manual?accIv("A_UPD"):U.n;
   var sub=$("A_SUB").checked,mem=$("A_MEM").checked,blk=$("A_BLK").checked;
   var mo=0,dt=new Date(S),y=dt.getUTCFullYear(),m=dt.getUTCMonth()+1;
+  if(dt.getUTCDate()===1)mo++;
   while(Date.UTC(y,m,1)<=T){mo++;m++}
   var R=[];
   function rem(on,id){if(!on)return 0;var v=$(id).value.trim();return v===""?days:Math.min(days,accIv(id))}
@@ -544,6 +593,7 @@ function accCalc(){
   h+='<div class="item"><div class="row"><span>전무 뽑기권</span><b>'+a+'</b></div></div>';
   var C=[],ps=ACC_PRICE;
   if(sub){var k1=Math.ceil(days/ACC_SUB_DAYS);C.push(["샛별의 서약 ("+k1+"개월)",ps.sub*k1,ps.sub]);}
+  if(mem&&dMem>0){var k2=Math.ceil(dMem/ACC_MEM_DAYS);C.push(["블랙 멤버십 ("+k2+"개월)",ps.mem*k2,ps.mem]);}
   if($("A_BIZ").checked)C.push(["비즈니스 패스 ("+nb+"회)",ps.biz*nb,ps.biz]);
   if($("A_STEP").checked)C.push(["스텝업 ("+n+"회)",ps.step*n,ps.step]);
   if(C.length){
